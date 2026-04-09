@@ -32,6 +32,7 @@
     - `sudo apt-mark hold linux-firmware` # 阻止 apt 更新 linux-firmware 又蓋掉我們裝好的 firmware
 - 修改 `/etc/default/grub`
     - 設定 `GRUB_CMDLINE_LINUX_DEFAULT="amdgpu.gttsize=126976 ttm.pages_limit=32505856"`
+        - 你可能會想用 `sudo -e /etc/default/grub` 來修改
     - `sudo update-grub` # 更新 grub 設定檔，套用上述 cmdline
 - `sudo reboot`
 
@@ -41,11 +42,46 @@
     - 日後如果有更新 ROCm 可以用 `sudo update-alternatives --config rocm` 切換版本
 - `sudo usermod -a -G render,video $LOGNAME`
     - 沒把使用者加入群組就會無法使用 GPU，ROCm 安裝說明文件內有寫，加入群組後要重新登入才會生效
-    - 不想重新登入可以 `newgrp render video`
+    - 不想重新登入可以 `newgrp render` 接 `newgrp video`
+- 執行 `rocminfo | grep Name: -C1` 應該會看到像這樣的輸出：
+
+```
+framework@framework-desktop:~$ rocminfo | grep Name: -C1
+*******
+  Name:                    AMD RYZEN AI MAX+ 395 w/ Radeon 8060S
+  Uuid:                    CPU-XX
+  Marketing Name:          AMD RYZEN AI MAX+ 395 w/ Radeon 8060S
+  Vendor Name:             CPU
+  Feature:                 None specified
+--
+*******
+  Name:                    gfx1151
+  Uuid:                    GPU-XX
+  Marketing Name:          AMD Radeon Graphics
+  Vendor Name:             AMD
+  Feature:                 KERNEL_DISPATCH
+--
+    ISA 1
+      Name:                    amdgcn-amd-amdhsa--gfx1151
+      Machine Models:          HSA_MACHINE_MODEL_LARGE
+--
+    ISA 2
+      Name:                    amdgcn-amd-amdhsa--gfx11-generic
+      Machine Models:          HSA_MACHINE_MODEL_LARGE
+--
+*******
+  Name:                    aie2p
+  Uuid:                    AIE-XX
+  Marketing Name:          RyzenAI-npu5
+  Vendor Name:             AMD
+  Feature:                 AGENT_DISPATCH
+```
 
 ## llama.cpp 編譯
 
 - `sudo apt install build-essential libssl-dev cmake`
 - `git clone https://github.com/ggml-org/llama.cpp --depth 1`
-- [fmwk-build.sh](fmwk-build.sh)
-- [fmwk-run-server.sh](fmwk-run-server.sh)
+- `cd llama.cpp`
+- 在 llama.cpp 資料夾內執行下面兩個 script 就能完成編譯並啟動 server
+    - [fmwk-build.sh](fmwk-build.sh)
+    - [fmwk-run-server.sh](fmwk-run-server.sh)

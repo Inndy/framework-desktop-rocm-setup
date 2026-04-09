@@ -32,6 +32,7 @@ While this guide was written for the Framework Desktop, it applies to any machin
     - `sudo apt-mark hold linux-firmware` # Prevent apt from overwriting our firmware on updates
 - Edit `/etc/default/grub`
     - Set `GRUB_CMDLINE_LINUX_DEFAULT="amdgpu.gttsize=126976 ttm.pages_limit=32505856"`
+        - You may want to run `sudo -e /etc/default/grub` to edit the file
     - `sudo update-grub` # Apply the updated kernel cmdline
 - `sudo reboot`
 
@@ -41,11 +42,46 @@ While this guide was written for the Framework Desktop, it applies to any machin
     - To switch ROCm versions in the future, use `sudo update-alternatives --config rocm`
 - `sudo usermod -a -G render,video $LOGNAME`
     - Without adding your user to these groups, the GPU will be inaccessible. This is mentioned in the ROCm installation docs — you must log out and back in for group membership to take effect
-    - To avoid re-logging in, run `newgrp render video`
+    - To avoid re-logging in, run `newgrp render` and `newgrp video`
+- Run `rocminfo | grep Name: -C1` and you should see output like this:
+
+```
+framework@framework-desktop:~$ rocminfo | grep Name: -C1
+*******
+  Name:                    AMD RYZEN AI MAX+ 395 w/ Radeon 8060S
+  Uuid:                    CPU-XX
+  Marketing Name:          AMD RYZEN AI MAX+ 395 w/ Radeon 8060S
+  Vendor Name:             CPU
+  Feature:                 None specified
+--
+*******
+  Name:                    gfx1151
+  Uuid:                    GPU-XX
+  Marketing Name:          AMD Radeon Graphics
+  Vendor Name:             AMD
+  Feature:                 KERNEL_DISPATCH
+--
+    ISA 1
+      Name:                    amdgcn-amd-amdhsa--gfx1151
+      Machine Models:          HSA_MACHINE_MODEL_LARGE
+--
+    ISA 2
+      Name:                    amdgcn-amd-amdhsa--gfx11-generic
+      Machine Models:          HSA_MACHINE_MODEL_LARGE
+--
+*******
+  Name:                    aie2p
+  Uuid:                    AIE-XX
+  Marketing Name:          RyzenAI-npu5
+  Vendor Name:             AMD
+  Feature:                 AGENT_DISPATCH
+```
 
 ## Building llama.cpp
 
 - `sudo apt install build-essential libssl-dev cmake`
 - `git clone https://github.com/ggml-org/llama.cpp --depth 1`
-- [fmwk-build.sh](fmwk-build.sh)
-- [fmwk-run-server.sh](fmwk-run-server.sh)
+- `cd llama.cpp`
+- Run the following scripts from inside the llama.cpp directory:
+    - [fmwk-build.sh](fmwk-build.sh)
+    - [fmwk-run-server.sh](fmwk-run-server.sh)
