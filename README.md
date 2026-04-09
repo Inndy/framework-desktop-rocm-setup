@@ -1,15 +1,21 @@
-# UEFI 設定
+# Framework Desktop Local LLM 設定指南
 
-- 設定 VRAM 不要固定占用
+[English version](README.en.md)
+
+本指南不只適用於 Framework Desktop，所有搭載 AMD Ryzen AI Max 系列 APU 的機器都能照著流程走，完成後即可使用 ROCm 與 llama.cpp server 在本機跑 LLM。
+
+## UEFI 設定
+
+- 設定 VRAM 使用動態分配（不固定占用記憶體）
     - Setup -> Advanced -> iGPU Memory Configuration -> `Auto`
     - Setup -> Advanced -> iGPU Memory Size -> `Minimum (0.5GB)`
 - 關掉 secure boot，等等會安裝 unsigned kernel
     - Administer Secure Boot -> Enforce Secure Boot -> `Disabled`
 
-# 驅動/runtime 安裝
+## 驅動/runtime 安裝
 
-- Ubuntu 24.04.4 安裝時 grub menu 要選 HWE kernel 不然網卡沒驅動，否則你只能先用 WiFi 連線
-- 更新 kernel 與 firmware
+- Ubuntu 24.04.4 安裝時 grub menu 要選 HWE kernel 不然網卡沒驅動，只能透過 WiFi 連線
+- 更新 kernel 與 firmware（版本選擇可參考以下資料）
     - https://www.youtube.com/watch?v=Hdg7zL3pcIs
     - https://www.reddit.com/r/ROCm/comments/1qhm21v/comment/o0kv8an/
 - 安裝 mainline kernel (`>=6.18.4`)，推薦 [ubuntu-mainline-kernel.sh](https://github.com/pimlie/ubuntu-mainline-kernel.sh)
@@ -20,7 +26,7 @@
     - `sudo apt install zstd -y`
     - `git clone --depth 1 https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git`
     - `cd linux-firmware`
-    - `ls *.bin | xargs -n1 -P16 zstd -19` # 壓縮 firmware code
+    - `ls *.bin | xargs -n1 -P16 zstd -19` # 壓縮 firmware binary
     - `tar -c *.zst | sudo tar -C /lib/firmware/amdgpu -x` # 覆蓋掉系統 firmware
     - `sudo update-initramfs -u` # 把 firmware 更新到 /boot 內
     - `sudo apt-mark hold linux-firmware` # 阻止 apt 更新 linux-firmware 又蓋掉我們裝好的 firmware
@@ -29,7 +35,7 @@
     - `sudo update-grub` # 更新 grub 設定檔，套用上述 cmdline
 - `sudo reboot`
 
-# ROCm Driver
+## ROCm Driver
 
 - 依照 ROCm [官方文件](https://rocm.docs.amd.com/projects/install-on-linux/en/docs-7.2.1/install/install-methods/package-manager/package-manager-ubuntu.html)說明安裝，連結是 7.2.1 版本，目前正式支援 Ubuntu 24.04
     - 日後如果有更新 ROCm 可以用 `sudo update-alternatives --config rocm` 切換版本
@@ -37,7 +43,7 @@
     - 沒把使用者加入群組就會無法使用 GPU，ROCm 安裝說明文件內有寫，加入群組後要重新登入才會生效
     - 不想重新登入可以 `newgrp render video`
 
-# llama.cpp 編譯
+## llama.cpp 編譯
 
 - `sudo apt install build-essential libssl-dev cmake`
 - `git clone https://github.com/ggml-org/llama.cpp --depth 1`
